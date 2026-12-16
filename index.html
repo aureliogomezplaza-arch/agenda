@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>@genda</title>
+<meta name="description" content="@genda: asuntos, hoy, semana, histórico y cerrados.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="agenda-icon-192.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="agenda-icon-180.svg">
+<meta name="theme-color" content="#050914">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#050914;color:#eaf4ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(900px 500px at 50% -10%,#123a6b 0,#050914 60%)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(5,9,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1d3a5f}
+header img{width:44px;height:44px;border-radius:12px;background:#fff}
+h1{font-size:22px;margin:0;letter-spacing:.2px}.ver{font-size:12px;color:#8fc7ff}
+.sp{flex:1}.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid #2a4d7a;background:#0b1c33;color:#cfeaff;font-size:20px;cursor:pointer}
+.iconbtn:active{transform:scale(.96)}.checking{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+nav{display:flex;gap:6px;padding:10px 12px 4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1;min-width:62px;border:1px solid #23466e;background:#0a1a30;color:#bcd9f7;border-radius:14px;padding:8px 2px;font-size:12px;cursor:pointer}
+nav button .sym{display:block;font-size:20px;line-height:1.15}
+nav button[aria-selected="true"]{background:#0e4d8f;color:#fff;border-color:#39a7ff;box-shadow:0 0 14px rgba(57,167,255,.45)}
+main{padding:12px 14px 90px;max-width:760px;margin:0 auto}
+.panel{display:none}.panel.on{display:block}
+.card{border:1px solid #1d3a5f;background:rgba(10,26,48,.85);border-radius:18px;padding:18px;margin:10px 0}
+.empty{text-align:center;color:#9db9d6;padding:26px 10px}.empty .big{font-size:40px;display:block;margin-bottom:8px}
+.note{font-size:13px;color:#8fb3d9;line-height:1.5}
+details{border:1px solid #1d3a5f;background:rgba(10,26,48,.85);border-radius:16px;margin:10px 0;overflow:hidden}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}summary::after{content:"▸";color:#39a7ff}
+details[open] summary::after{content:"▾"}details .body{padding:0 16px 16px;color:#c4dcf5;line-height:1.55;font-size:14px}
+.eyes{display:flex;gap:10px;justify-content:center;padding:6px 0 2px}
+.eye{width:64px;height:64px;border-radius:50%;border:2px solid #35597f;background:#0b1c33;font-size:30px;cursor:pointer;color:#9aa7b4}
+.eye.sel{border-color:#39a7ff;box-shadow:0 0 14px rgba(57,167,255,.5)}
+.eye.green{color:#2ee06f}.eye.cross{color:#7d8a99;text-decoration:line-through}
+#eyeText{text-align:center;min-height:44px}
+.search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid #23466e;background:#0a1a30;color:#eaf4ff;font-size:15px}
+.overlay{position:fixed;inset:0;background:rgba(2,6,14,.72);display:none;z-index:20}
+.overlay.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;background:#08172c;border-top:1px solid #2a4d7a;border-radius:22px 22px 0 0;padding:14px 16px 30px}
+.sheet .top{position:sticky;top:-14px;display:flex;align-items:center;gap:10px;background:#08172c;padding:12px 0 8px;z-index:2}
+.sheet .top img{width:36px;height:36px;border-radius:10px;background:#fff}
+.x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid #2a4d7a;background:#0b1c33;color:#fff;font-size:18px;cursor:pointer}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#0e4d8f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;display:none;z-index:30;max-width:92vw;text-align:center}
+footer{position:fixed;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:11px;color:#6f8fb3;background:rgba(5,9,20,.9)}
+</style></head><body>
+<header>
+<img src="agenda-icon-192.svg" alt="@genda">
+<div><h1>@genda</h1><span class="ver">v<span id="ver">1.0</span> · visual</span></div>
+<div class="sp"></div>
+<button class="iconbtn" id="refresh" aria-label="Actualizar" title="Actualizar">↻</button>
+<button class="iconbtn" id="helpBtn" aria-label="Ayuda" title="Ayuda">?</button>
+</header>
+<nav role="tablist" aria-label="Secciones">
+<button role="tab" aria-selected="true" data-p="asuntos"><span class="sym">▤</span>Asuntos</button>
+<button role="tab" aria-selected="false" data-p="hoy"><span class="sym">◉</span>Hoy</button>
+<button role="tab" aria-selected="false" data-p="semana"><span class="sym">▦</span>Semana</button>
+<button role="tab" aria-selected="false" data-p="historico"><span class="sym">↺</span>Histórico</button>
+<button role="tab" aria-selected="false" data-p="cerrados"><span class="sym">✓</span>Cerrados</button>
+</nav>
+<main>
+<section class="panel on" id="p-asuntos"><div class="card empty"><span class="big">▤</span>Sin asuntos cargados en esta vista visual.<p class="note">Aquí se reúne lo que estás gestionando. Esta versión no está conectada a tus datos: no se ha cambiado ni inventado ninguno.</p></div></section>
+<section class="panel" id="p-hoy"><div class="card empty"><span class="big">◉</span>Sin citas cargadas.<p class="note">Hoy muestra las citas de Google Calendar según la última revisión.</p></div></section>
+<section class="panel" id="p-semana"><div class="card empty"><span class="big">▦</span>Sin citas cargadas.<p class="note">Semana muestra las citas de Google Calendar según la última revisión. Outlook se contrasta aparte.</p></div></section>
+<section class="panel" id="p-historico"><div class="card empty"><span class="big">↺</span>Sin histórico cargado.<p class="note">Histórico reúne los asuntos cerrados de días anteriores.</p></div></section>
+<section class="panel" id="p-cerrados"><div class="card empty"><span class="big">✓</span>Sin cerrados cargados.<p class="note">Cerrados reúne los asuntos cerrados hoy.</p></div></section>
+
+<details><summary>👁 Los ojos</summary><div class="body">
+<div class="eyes">
+<button class="eye sel" data-eye="gris" aria-label="Ojo gris">👁</button>
+<button class="eye green" data-eye="verde" aria-label="Ojo verde">👁</button>
+<button class="eye cross" data-eye="tachado" aria-label="Ojo tachado">👁</button>
+</div><p id="eyeText">Gris: abierto, visible en la lista principal.</p>
+<p class="note">El color del ojo es el estado; el autor va aparte, con su símbolo y su color.</p></div></details>
+
+<details><summary>↻ Cómo funciona</summary><div class="body">
+<p>Agenda → Acción → Agenda: se localiza el asunto, se confirma en la fuente, se actúa solo lo autorizado y el resultado comprobado queda en el mismo asunto.</p>
+<p>Asunto es el seguimiento con fin; hito, un paso dentro; nota, la evidencia con autor; cita, el compromiso fechado.</p></div></details>
+
+<details><summary>⛨ Salvaguardas</summary><div class="body">
+<p>Descargar no es hacer copia. La copia diaria verificada sustituye a la diaria anterior; las manuales no se sobrescriben.</p>
+<p>Importar asuntos y el visor de salvaguardas son dos JSON distintos: reimportar el mismo archivo puede duplicar.</p></div></details>
+
+<details><summary>? Preguntas frecuentes</summary><div class="body">
+<input class="search" id="faqSearch" type="search" placeholder="Buscar en la ayuda…" aria-label="Buscar en la ayuda">
+<div id="faqList">
+<p><b>¿Dónde está cada cosa?</b><br>Asuntos reúne lo que gestionas. Hoy y Semana, las citas. Histórico, cerrados de días anteriores; Cerrados, los de hoy.</p>
+<p><b>¿Qué hace el ojo verde?</b><br>Da el hilo por terminado y lo lleva a Archivo. El tachado lo oculta en Archivo, no lo termina.</p>
+<p><b>¿Esta vista tiene mis datos?</b><br>No. Es la vuelta visual con el logo nuevo, sin conexión a datos y sin cambiar ninguno.</p>
+<p><b>¿Se actualiza sola?</b><br>Al abrir comprueba su versión y, si hay una nueva publicada, se recarga en ella. El ↻ fuerza la comprobación.</p>
+</div></div></details>
+</main>
+<div class="overlay" id="help"><div class="sheet" role="dialog" aria-label="Ayuda">
+<div class="top"><img src="agenda-icon-192.svg" alt=""><b>Ayuda · @genda</b><button class="x" id="helpX" aria-label="Cerrar">✕</button></div>
+<p class="note">Símbolos: ▤ Asuntos · ◉ Hoy · ▦ Semana · ↺ Histórico · ✓ Cerrados · ↻ actualizar · ? ayuda · ✕ cerrar.</p>
+<p>Todo arranca plegado. Toca una sección arriba y despliega solo lo que necesites.</p>
+<p>En Opera: abre esta dirección y añádela a la pantalla de inicio; debe proponer «@genda» con su logo azul de cascos.</p>
+<p id="updateStatus" class="note"></p>
+</div></div>
+<div id="toast"></div>
+<footer>@genda v<span class="ver2">1.0</span> · vista visual, sin datos conectados</footer>
+<script>
+var VERSION="1.0";
+document.getElementById("ver").textContent=VERSION;
+document.querySelector(".ver2").textContent=VERSION;
+var tabs=document.querySelectorAll("nav button");
+tabs.forEach(function(b){b.addEventListener("click",function(){
+ tabs.forEach(function(x){x.setAttribute("aria-selected","false")});
+ b.setAttribute("aria-selected","true");
+ document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on")});
+ document.getElementById("p-"+b.dataset.p).classList.add("on");
+ window.scrollTo({top:0});
+})});
+var eyeTexts={gris:"Gris: abierto, visible en la lista principal.",
+verde:"Verde relleno: terminado, va a Archivo. Sus notas heredan el verde.",
+tachado:"Tachado: oculto en Archivo. No es terminado."};
+document.querySelectorAll(".eye").forEach(function(e){e.addEventListener("click",function(){
+ document.querySelectorAll(".eye").forEach(function(x){x.classList.remove("sel")});
+ e.classList.add("sel");
+ document.getElementById("eyeText").textContent=eyeTexts[e.dataset.eye];
+})});
+var help=document.getElementById("help");
+document.getElementById("helpBtn").addEventListener("click",function(){help.classList.add("on")});
+document.getElementById("helpX").addEventListener("click",function(){help.classList.remove("on")});
+help.addEventListener("click",function(ev){if(ev.target===help)help.classList.remove("on")});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")help.classList.remove("on")});
+document.getElementById("faqSearch").addEventListener("input",function(){
+ var q=this.value.toLowerCase();
+ document.querySelectorAll("#faqList p").forEach(function(p){
+  p.style.display=p.textContent.toLowerCase().indexOf(q)>-1?"":"none";});
+});
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";
+ setTimeout(function(){t.style.display="none"},3500);}
+function newer(a,b){var pa=String(a).split("."),pb=String(b).split(".");
+ for(var i=0;i<Math.max(pa.length,pb.length);i++){
+  var x=parseInt(pa[i],10)||0,y=parseInt(pb[i],10)||0;
+  if(x!==y)return x>y;}return false;}
+var checking=false;
+function checkUpdate(force){
+ if(checking)return;checking=true;
+ var btn=document.getElementById("refresh");btn.classList.add("checking");
+ var st=document.getElementById("updateStatus");
+ function done(){checking=false;btn.classList.remove("checking");}
+ if(!/^https?:$/.test(location.protocol)){done();
+  st.textContent="Archivo suelto v"+VERSION+": foto fija, no se actualiza solo.";
+  if(force)toast("Foto fija v"+VERSION);return;}
+ fetch("assets/version.json?t="+Date.now(),{cache:"no-store"})
+ .then(function(r){if(!r.ok)throw new Error("version");return r.json();})
+ .then(function(d){done();
+  if(d&&d.version&&newer(d.version,VERSION)){
+   st.textContent="Nueva versión v"+d.version+": recargando…";
+   var u=new URL(location.href);u.searchParams.set("v",d.version);
+   u.searchParams.set("t",Date.now());location.replace(u.toString());
+  }else{st.textContent="Ya estás en la última versión (v"+VERSION+").";
+   if(force)toast("Ya estás en la última versión v"+VERSION);}})
+ .catch(function(){done();st.textContent="No se pudo comprobar la versión.";
+  if(force)toast("No se pudo comprobar la versión");});
+}
+document.getElementById("refresh").addEventListener("click",function(){checkUpdate(true)});
+checkUpdate(false);
+</script></body></html>
