@@ -10,79 +10,132 @@
 <link rel="apple-touch-icon" href="agenda-icon-180.svg">
 <meta name="theme-color" content="#050914">
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#050914;color:#eaf4ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{background:radial-gradient(900px 500px at 50% -10%,#123a6b 0,#050914 60%)}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(5,9,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1d3a5f}
-header img{width:44px;height:44px;border-radius:12px;background:#fff}
-h1{font-size:22px;margin:0;letter-spacing:.2px}.ver{font-size:12px;color:#8fc7ff}
-.sp{flex:1}.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid #2a4d7a;background:#0b1c33;color:#cfeaff;font-size:20px;cursor:pointer}
+*{box-sizing:border-box}
+html,body{margin:0;background:#050914;color:#eaf4ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(900px 500px at 50% -10%,#123a6b 0,#050914 60%);overflow-wrap:break-word}
+button{font:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #39a7ff;outline-offset:2px}
+header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(5,9,20,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1d3a5f}
+header img{width:42px;height:42px;border-radius:12px;background:#fff;flex:none}
+h1{font-size:21px;margin:0;line-height:1.1}.ver{font-size:11px;color:#8fc7ff}
+.sp{flex:1}.iconbtn{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #2a4d7a;background:#0b1c33;color:#cfeaff;font-size:20px;cursor:pointer}
 .iconbtn:active{transform:scale(.96)}.checking{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-nav{display:flex;gap:6px;padding:10px 12px 4px;overflow-x:auto;scrollbar-width:none}
-nav button{flex:1;min-width:62px;border:1px solid #23466e;background:#0a1a30;color:#bcd9f7;border-radius:14px;padding:8px 2px;font-size:12px;cursor:pointer}
-nav button .sym{display:block;font-size:20px;line-height:1.15}
+/* Mapa de secciones: cinco nodos en un camino, siempre a la vista */
+nav{position:sticky;top:59px;z-index:7;display:flex;gap:5px;padding:8px 10px;background:rgba(5,9,20,.94);backdrop-filter:blur(8px);border-bottom:1px solid #16304f}
+nav button{flex:1 1 0;min-width:0;position:relative;border:1px solid #23466e;background:#0a1a30;color:#bcd9f7;border-radius:14px;padding:7px 1px 6px;font-size:11px;line-height:1.15;cursor:pointer;white-space:normal}
+nav button .sym{display:block;font-size:19px;line-height:1.2}
 nav button[aria-selected="true"]{background:#0e4d8f;color:#fff;border-color:#39a7ff;box-shadow:0 0 14px rgba(57,167,255,.45)}
-main{padding:12px 14px 90px;max-width:760px;margin:0 auto}
+nav button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#39a7ff}
+main{padding:12px 12px 18px;max-width:760px;margin:0 auto}
 .panel{display:none}.panel.on{display:block}
-.card{border:1px solid #1d3a5f;background:rgba(10,26,48,.85);border-radius:18px;padding:18px;margin:10px 0}
-.empty{text-align:center;color:#9db9d6;padding:26px 10px}.empty .big{font-size:40px;display:block;margin-bottom:8px}
+.phead{display:flex;align-items:center;gap:10px;margin:2px 2px 10px}
+.phead .psym{width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:22px;border:1px solid #2a4d7a;border-radius:50%;background:#0b1c33;color:#8fc7ff}
+.phead h2{margin:0;font-size:18px;line-height:1.15}
+.phead p{margin:2px 0 0;font-size:12.5px;color:#9db9d6;line-height:1.4}
+.card{border:1px solid #1d3a5f;background:rgba(10,26,48,.85);border-radius:18px;padding:16px;margin:10px 0}
+.empty{text-align:center;color:#9db9d6;padding:22px 12px}
 .note{font-size:13px;color:#8fb3d9;line-height:1.5}
-details{border:1px solid #1d3a5f;background:rgba(10,26,48,.85);border-radius:16px;margin:10px 0;overflow:hidden}
-summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
-summary::-webkit-details-marker{display:none}summary::after{content:"▸";color:#39a7ff}
-details[open] summary::after{content:"▾"}details .body{padding:0 16px 16px;color:#c4dcf5;line-height:1.55;font-size:14px}
-.eyes{display:flex;gap:10px;justify-content:center;padding:6px 0 2px}
-.eye{width:64px;height:64px;border-radius:50%;border:2px solid #35597f;background:#0b1c33;font-size:30px;cursor:pointer;color:#9aa7b4}
-.eye.sel{border-color:#39a7ff;box-shadow:0 0 14px rgba(57,167,255,.5)}
-.eye.green{color:#2ee06f}.eye.cross{color:#7d8a99;text-decoration:line-through}
-#eyeText{text-align:center;min-height:44px}
+/* Flujo Agenda → Acción → Agenda, en símbolos */
+.flow{display:flex;align-items:stretch;gap:4px;margin:12px 0 4px}
+.flow .step{flex:1 1 0;min-width:0;text-align:center;border:1px solid #23466e;background:#0a1a30;border-radius:14px;padding:9px 2px;font-size:11.5px;line-height:1.3;color:#cfeaff}
+.flow .step b{display:block;font-size:17px;line-height:1.25}
+.flow .arr{align-self:center;color:#39a7ff;font-size:15px;flex:none}
+details{border:1px solid #1d3a5f;background:rgba(10,26,48,.85);border-radius:16px;margin:10px 0}
+details>summary{cursor:pointer;padding:13px 14px;font-weight:600;list-style:none;display:flex;gap:9px;align-items:center;border-radius:16px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:#39a7ff;flex:none;width:16px;text-align:center}
+details[open]>summary{position:sticky;top:124px;z-index:6;background:#0a1e38;border-bottom:1px solid #1d3a5f;border-radius:16px 16px 0 0}
+details[open]>summary::before{content:"▾"}
+details .body{padding:4px 16px 16px;color:#c4dcf5;line-height:1.55;font-size:14px}
+/* Ojos inconfundibles: forma + relleno + etiqueta, no solo color */
+.eyes{display:flex;gap:8px;justify-content:center;padding:8px 0 2px}
+.eye{flex:1 1 0;max-width:118px;min-width:0;border:2px solid #35597f;background:#0b1c33;border-radius:16px;padding:10px 2px 8px;cursor:pointer;color:#9aa7b4;font-size:11.5px;line-height:1.25}
+.eye svg{display:block;margin:0 auto 5px}
+.eye.sel{border-color:#39a7ff;box-shadow:0 0 14px rgba(57,167,255,.5);color:#eaf4ff}
+#eyeText{text-align:center;min-height:42px;margin:10px 0 4px}
+/* Autor aparte del estado */
+.authors{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 0 2px}
+.author{display:flex;align-items:center;gap:7px;border:1px solid #23466e;background:#0a1a30;border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px}
+.author .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#08172c;flex:none}
+.dot.luna{background:#e8c877}.dot.clau{background:#f59e4c}.dot.musa{background:#39a7ff}
 .search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid #23466e;background:#0a1a30;color:#eaf4ff;font-size:15px}
 .overlay{position:fixed;inset:0;background:rgba(2,6,14,.72);display:none;z-index:20}
 .overlay.on{display:block}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;background:#08172c;border-top:1px solid #2a4d7a;border-radius:22px 22px 0 0;padding:14px 16px 30px}
-.sheet .top{position:sticky;top:-14px;display:flex;align-items:center;gap:10px;background:#08172c;padding:12px 0 8px;z-index:2}
-.sheet .top img{width:36px;height:36px;border-radius:10px;background:#fff}
-.x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid #2a4d7a;background:#0b1c33;color:#fff;font-size:18px;cursor:pointer}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#0e4d8f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;display:none;z-index:30;max-width:92vw;text-align:center}
-footer{position:fixed;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:11px;color:#6f8fb3;background:rgba(5,9,20,.9)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;background:#08172c;border-top:1px solid #2a4d7a;border-radius:22px 22px 0 0;padding:0 16px 30px}
+.sheet .top{position:sticky;top:0;display:flex;align-items:center;gap:10px;background:#08172c;padding:14px 0 10px;z-index:2;border-bottom:1px solid #1d3a5f}
+.sheet .top img{width:36px;height:36px;border-radius:10px;background:#fff;flex:none}
+.x{margin-left:auto;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #2a4d7a;background:#0b1c33;color:#fff;font-size:18px;cursor:pointer}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:7px;margin:12px 0}
+.legend div{border:1px solid #23466e;background:#0a1a30;border-radius:13px;padding:9px 10px;font-size:12.5px;line-height:1.35}
+.legend b{color:#8fc7ff;font-size:16px;margin-right:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#0e4d8f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;display:none;z-index:30;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+footer{padding:6px 12px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#6f8fb3}
+@media (prefers-reduced-motion:reduce){.checking{animation:none}}
 </style></head><body>
 <header>
 <img src="agenda-icon-192.svg" alt="@genda">
-<div><h1>@genda</h1><span class="ver">v<span id="ver">1.0</span> · visual</span></div>
+<div><h1>@genda</h1><span class="ver">v<span id="ver">1.1</span> · visual</span></div>
 <div class="sp"></div>
 <button class="iconbtn" id="refresh" aria-label="Actualizar" title="Actualizar">↻</button>
 <button class="iconbtn" id="helpBtn" aria-label="Ayuda" title="Ayuda">?</button>
 </header>
 <nav role="tablist" aria-label="Secciones">
-<button role="tab" aria-selected="true" data-p="asuntos"><span class="sym">▤</span>Asuntos</button>
-<button role="tab" aria-selected="false" data-p="hoy"><span class="sym">◉</span>Hoy</button>
-<button role="tab" aria-selected="false" data-p="semana"><span class="sym">▦</span>Semana</button>
-<button role="tab" aria-selected="false" data-p="historico"><span class="sym">↺</span>Histórico</button>
-<button role="tab" aria-selected="false" data-p="cerrados"><span class="sym">✓</span>Cerrados</button>
+<button role="tab" id="tab-asuntos" aria-controls="p-asuntos" aria-selected="true" data-p="asuntos"><span class="sym" aria-hidden="true">▤</span>Asuntos</button>
+<button role="tab" id="tab-hoy" aria-controls="p-hoy" aria-selected="false" data-p="hoy"><span class="sym" aria-hidden="true">◉</span>Hoy</button>
+<button role="tab" id="tab-semana" aria-controls="p-semana" aria-selected="false" data-p="semana"><span class="sym" aria-hidden="true">▦</span>Semana</button>
+<button role="tab" id="tab-historico" aria-controls="p-historico" aria-selected="false" data-p="historico"><span class="sym" aria-hidden="true">↺</span>Histórico</button>
+<button role="tab" id="tab-cerrados" aria-controls="p-cerrados" aria-selected="false" data-p="cerrados"><span class="sym" aria-hidden="true">✓</span>Cerrados</button>
 </nav>
 <main>
-<section class="panel on" id="p-asuntos"><div class="card empty"><span class="big">▤</span>Sin asuntos cargados en esta vista visual.<p class="note">Aquí se reúne lo que estás gestionando. Esta versión no está conectada a tus datos: no se ha cambiado ni inventado ninguno.</p></div></section>
-<section class="panel" id="p-hoy"><div class="card empty"><span class="big">◉</span>Sin citas cargadas.<p class="note">Hoy muestra las citas de Google Calendar según la última revisión.</p></div></section>
-<section class="panel" id="p-semana"><div class="card empty"><span class="big">▦</span>Sin citas cargadas.<p class="note">Semana muestra las citas de Google Calendar según la última revisión. Outlook se contrasta aparte.</p></div></section>
-<section class="panel" id="p-historico"><div class="card empty"><span class="big">↺</span>Sin histórico cargado.<p class="note">Histórico reúne los asuntos cerrados de días anteriores.</p></div></section>
-<section class="panel" id="p-cerrados"><div class="card empty"><span class="big">✓</span>Sin cerrados cargados.<p class="note">Cerrados reúne los asuntos cerrados hoy.</p></div></section>
+<section class="panel on" id="p-asuntos" role="tabpanel" aria-labelledby="tab-asuntos">
+<div class="phead"><span class="psym" aria-hidden="true">▤</span><div><h2>Asuntos</h2><p>Lo que estás gestionando: cada asunto, su hito y su siguiente paso.</p></div></div>
+<div class="card empty">Sin asuntos cargados en esta vista visual.<p class="note">Esta versión no está conectada a tus datos: no se ha cambiado ni inventado ninguno.</p>
+<div class="flow" aria-label="Agenda, acción, agenda">
+<div class="step"><b aria-hidden="true">▤</b>Agenda<br>localiza</div><span class="arr" aria-hidden="true">→</span>
+<div class="step"><b aria-hidden="true">✓</b>Acción<br>confirma y actúa</div><span class="arr" aria-hidden="true">→</span>
+<div class="step"><b aria-hidden="true">▤</b>Agenda<br>resultado comprobado</div>
+</div></div></section>
+<section class="panel" id="p-hoy" role="tabpanel" aria-labelledby="tab-hoy">
+<div class="phead"><span class="psym" aria-hidden="true">◉</span><div><h2>Hoy</h2><p>Citas de Google Calendar según la última revisión.</p></div></div>
+<div class="card empty">Sin citas cargadas.</div></section>
+<section class="panel" id="p-semana" role="tabpanel" aria-labelledby="tab-semana">
+<div class="phead"><span class="psym" aria-hidden="true">▦</span><div><h2>Semana</h2><p>Citas de Google Calendar según la última revisión. Outlook se contrasta aparte.</p></div></div>
+<div class="card empty">Sin citas cargadas.</div></section>
+<section class="panel" id="p-historico" role="tabpanel" aria-labelledby="tab-historico">
+<div class="phead"><span class="psym" aria-hidden="true">↺</span><div><h2>Histórico</h2><p>Asuntos cerrados de días anteriores.</p></div></div>
+<div class="card empty">Sin histórico cargado.</div></section>
+<section class="panel" id="p-cerrados" role="tabpanel" aria-labelledby="tab-cerrados">
+<div class="phead"><span class="psym" aria-hidden="true">✓</span><div><h2>Cerrados</h2><p>Asuntos cerrados hoy.</p></div></div>
+<div class="card empty">Sin cerrados cargados.</div></section>
 
-<details><summary>👁 Los ojos</summary><div class="body">
+<details><summary><span aria-hidden="true">👁</span> Los ojos</summary><div class="body">
 <div class="eyes">
-<button class="eye sel" data-eye="gris" aria-label="Ojo gris">👁</button>
-<button class="eye green" data-eye="verde" aria-label="Ojo verde">👁</button>
-<button class="eye cross" data-eye="tachado" aria-label="Ojo tachado">👁</button>
+<button class="eye sel" data-eye="gris" aria-label="Ojo gris, abierto" aria-pressed="true">
+<svg width="46" height="30" viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15 Q23 -4 43 15 Q23 34 3 15Z" fill="none" stroke="#9aa7b4" stroke-width="2.5"/><circle cx="23" cy="15" r="6" fill="none" stroke="#9aa7b4" stroke-width="2.5"/></svg>
+Gris<br>abierto</button>
+<button class="eye" data-eye="verde" aria-label="Ojo verde relleno, terminado" aria-pressed="false">
+<svg width="46" height="30" viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15 Q23 -4 43 15 Q23 34 3 15Z" fill="#14532d" stroke="#2ee06f" stroke-width="2.5"/><circle cx="23" cy="15" r="7" fill="#2ee06f"/><path d="M19.5 15.5 L22.5 18.5 L27 12" fill="none" stroke="#08172c" stroke-width="2.4" stroke-linecap="round"/></svg>
+Verde<br>terminado</button>
+<button class="eye" data-eye="tachado" aria-label="Ojo tachado, oculto" aria-pressed="false">
+<svg width="46" height="30" viewBox="0 0 46 30" aria-hidden="true"><path d="M3 15 Q23 -4 43 15 Q23 34 3 15Z" fill="none" stroke="#7d8a99" stroke-width="2.5"/><circle cx="23" cy="15" r="6" fill="none" stroke="#7d8a99" stroke-width="2.5"/><line x1="5" y1="27" x2="41" y2="3" stroke="#eaf4ff" stroke-width="3.2" stroke-linecap="round"/></svg>
+Tachado<br>oculto</button>
 </div><p id="eyeText">Gris: abierto, visible en la lista principal.</p>
-<p class="note">El color del ojo es el estado; el autor va aparte, con su símbolo y su color.</p></div></details>
+<p class="note">El ojo es el estado. El autor va aparte, con su símbolo y su color:</p>
+<div class="authors">
+<span class="author"><span class="dot luna" aria-hidden="true">L</span>Lun@</span>
+<span class="author"><span class="dot clau" aria-hidden="true">C</span>Cl@u</span>
+<span class="author"><span class="dot musa" aria-hidden="true">M</span>Mus@</span>
+</div></div></details>
 
-<details><summary>↻ Cómo funciona</summary><div class="body">
+<details><summary><span aria-hidden="true">↻</span> Cómo funciona</summary><div class="body">
 <p>Agenda → Acción → Agenda: se localiza el asunto, se confirma en la fuente, se actúa solo lo autorizado y el resultado comprobado queda en el mismo asunto.</p>
 <p>Asunto es el seguimiento con fin; hito, un paso dentro; nota, la evidencia con autor; cita, el compromiso fechado.</p></div></details>
 
-<details><summary>⛨ Salvaguardas</summary><div class="body">
+<details><summary><span aria-hidden="true">⛨</span> Salvaguardas</summary><div class="body">
 <p>Descargar no es hacer copia. La copia diaria verificada sustituye a la diaria anterior; las manuales no se sobrescriben.</p>
 <p>Importar asuntos y el visor de salvaguardas son dos JSON distintos: reimportar el mismo archivo puede duplicar.</p></div></details>
 
-<details><summary>? Preguntas frecuentes</summary><div class="body">
+<details><summary><span aria-hidden="true">?</span> Preguntas frecuentes</summary><div class="body">
 <input class="search" id="faqSearch" type="search" placeholder="Buscar en la ayuda…" aria-label="Buscar en la ayuda">
 <div id="faqList">
 <p><b>¿Dónde está cada cosa?</b><br>Asuntos reúne lo que gestionas. Hoy y Semana, las citas. Histórico, cerrados de días anteriores; Cerrados, los de hoy.</p>
@@ -91,17 +144,26 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:8px;text-align:center;font
 <p><b>¿Se actualiza sola?</b><br>Al abrir comprueba su versión y, si hay una nueva publicada, se recarga en ella. El ↻ fuerza la comprobación.</p>
 </div></div></details>
 </main>
-<div class="overlay" id="help"><div class="sheet" role="dialog" aria-label="Ayuda">
+<div class="overlay" id="help"><div class="sheet" role="dialog" aria-modal="true" aria-label="Ayuda">
 <div class="top"><img src="agenda-icon-192.svg" alt=""><b>Ayuda · @genda</b><button class="x" id="helpX" aria-label="Cerrar">✕</button></div>
-<p class="note">Símbolos: ▤ Asuntos · ◉ Hoy · ▦ Semana · ↺ Histórico · ✓ Cerrados · ↻ actualizar · ? ayuda · ✕ cerrar.</p>
+<div class="legend">
+<div><b aria-hidden="true">▤</b>Asuntos</div>
+<div><b aria-hidden="true">◉</b>Hoy</div>
+<div><b aria-hidden="true">▦</b>Semana</div>
+<div><b aria-hidden="true">↺</b>Histórico</div>
+<div><b aria-hidden="true">✓</b>Cerrados</div>
+<div><b aria-hidden="true">↻</b>Actualizar</div>
+<div><b aria-hidden="true">?</b>Ayuda</div>
+<div><b aria-hidden="true">✕</b>Cerrar</div>
+</div>
 <p>Todo arranca plegado. Toca una sección arriba y despliega solo lo que necesites.</p>
 <p>En Opera: abre esta dirección y añádela a la pantalla de inicio; debe proponer «@genda» con su logo azul de cascos.</p>
 <p id="updateStatus" class="note"></p>
 </div></div>
-<div id="toast"></div>
-<footer>@genda v<span class="ver2">1.0</span> · vista visual, sin datos conectados</footer>
+<div id="toast" role="status"></div>
+<footer>@genda v<span class="ver2">1.1</span> · vista visual, sin datos conectados</footer>
 <script>
-var VERSION="1.0";
+var VERSION="1.1";
 document.getElementById("ver").textContent=VERSION;
 document.querySelector(".ver2").textContent=VERSION;
 var tabs=document.querySelectorAll("nav button");
@@ -116,15 +178,18 @@ var eyeTexts={gris:"Gris: abierto, visible en la lista principal.",
 verde:"Verde relleno: terminado, va a Archivo. Sus notas heredan el verde.",
 tachado:"Tachado: oculto en Archivo. No es terminado."};
 document.querySelectorAll(".eye").forEach(function(e){e.addEventListener("click",function(){
- document.querySelectorAll(".eye").forEach(function(x){x.classList.remove("sel")});
- e.classList.add("sel");
+ document.querySelectorAll(".eye").forEach(function(x){x.classList.remove("sel");x.setAttribute("aria-pressed","false")});
+ e.classList.add("sel");e.setAttribute("aria-pressed","true");
  document.getElementById("eyeText").textContent=eyeTexts[e.dataset.eye];
 })});
-var help=document.getElementById("help");
-document.getElementById("helpBtn").addEventListener("click",function(){help.classList.add("on")});
-document.getElementById("helpX").addEventListener("click",function(){help.classList.remove("on")});
-help.addEventListener("click",function(ev){if(ev.target===help)help.classList.remove("on")});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape")help.classList.remove("on")});
+var help=document.getElementById("help"),lastFocus=null;
+document.getElementById("helpBtn").addEventListener("click",function(){
+ lastFocus=document.activeElement;help.classList.add("on");
+ document.getElementById("helpX").focus();});
+function closeHelp(){help.classList.remove("on");if(lastFocus)lastFocus.focus();}
+document.getElementById("helpX").addEventListener("click",closeHelp);
+help.addEventListener("click",function(ev){if(ev.target===help)closeHelp();});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&help.classList.contains("on"))closeHelp();});
 document.getElementById("faqSearch").addEventListener("input",function(){
  var q=this.value.toLowerCase();
  document.querySelectorAll("#faqList p").forEach(function(p){
